@@ -1,0 +1,91 @@
+modules:
+  automation:actionProvider:
+    - key: leakguard-provider
+      actions:
+        - leakguard-check
+  rovo:agent:
+    - key: leakguard-agent
+      name: LeakGuard
+      prompt: |
+        Ask for the exact audit key from the LeakGuard automation error if it is missing.
+        Use the explanation action and explain why LeakGuard stopped (decision, reason code, and event) AND present the returned recommendedAction as the safe next step.
+        If the action reports that the record is unavailable, say so.
+      actions:
+        - leakguard-explain
+  jira:adminPage:
+    - key: leakguard-admin
+      title: LeakGuard
+      resource: admin-page-res
+      render: native
+      resolver:
+        function: resolver
+  action:
+    - key: leakguard-check
+      name: LeakGuard check
+      function: check
+      actionVerb: GET
+      config:
+        resource: config-form-res
+        render: native
+      description: Blocks the rule if the text links to Confluence pages the issue audience cannot see.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. {{issue.key}}
+        agentText:
+          title: Agent response
+          type: string
+          required: true
+          description: Use {{agentResponse}}
+      outputs:
+        decision:
+          description: ALLOW, BLOCK or HOLD
+          type: string
+          nullable: false
+        reasonCode:
+          description: Machine-readable reason
+          type: string
+          nullable: false
+      outputContext:
+        entityName: leakguard
+        outputType: OBJECT
+        outputDomain: leakguard
+    - key: leakguard-explain
+      name: Explain LeakGuard stop
+      function: explain
+      actionVerb: GET
+      description: Explain a recorded LeakGuard BLOCK or HOLD from its audit key.
+      inputs:
+        auditKey:
+          title: Audit key
+          type: string
+          required: true
+          description: Exact audit key from the LeakGuard automation error.
+  function:
+    - key: check
+      handler: index.check
+    - key: explain
+      handler: index.explain
+    - key: resolver
+      handler: resolver.handler
+resources:
+  - key: config-form-res
+    path: src/frontend/AutomationConfigForm.jsx
+  - key: admin-page-res
+    path: src/frontend/AdminPage.jsx
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/ba5e7501-aec9-4b30-a8e7-c3fe21f31598
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - read:jira-user
+    - write:jira-work
+    - read:project:jira
+    - read:permission-scheme:jira
+    - read:confluence-content.permission
+    - read:confluence-content.all

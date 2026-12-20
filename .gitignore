@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Secrets / environment
+.env*
+
+# Private working material (not part of the submission)
+spike/
+handoff/
+archive/
+.claude/
+CLAUDE.md
+docs/RECORDING-AND-SUBMISSION-PACK.md
+
+# OS / editor / temp
+.DS_Store
+*.log
+*.tmp
+*.bak
+coverage/
